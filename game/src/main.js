@@ -47,7 +47,7 @@ function releaseCast(){
 }
 function landBobber(){ G.state='waiting'; G.waitT=0; G.splash=1; burst(G.bobX,waterY(G.bobX),18,'#dff6ff'); sfx.plop();
   G.biteAt=(1.2+rng()*3.2)/TIMES[G.time].bite; }
-function triggerBite(){ G.state='bite'; G.biteT=0; G.fish=pickSpecies(rng,G.spot,G.time,G.bait,G.luck+(G.buff==='luck'?1:0),G.castDist);
+function triggerBite(){ G.state='bite'; G.biteT=0; G.fish=pickSpecies(rng,G.spot,G.time,G.bait,G.luck+(G.level-1)*0.15+(G.buff==='luck'?1:0),G.castDist);
   G.fishKg=+(lerp(G.fish.kg[0],G.fish.kg[1],Math.pow(rng(),0.7))).toFixed(2); sfx.bite(); setMsg('BITE! Press SPACE now!'); burst(G.bobX,waterY(G.bobX),26,'#fff7ae'); }
 function hookFish(){
   if(G.state!=='bite') return;
@@ -62,7 +62,7 @@ function landFish(){
   G.dayWorth+=worth; if(G.fish.rarity>=2)G.rare++; if(G.fish.rarity>=3)G.epic++; if(G.fish.rarity>=4)G.legendary++; if(G.fish.rarity===5)G.mythic++;
   G.journal[G.fish.id]=(G.journal[G.fish.id]||0)+1; G.spotsCaught.add(G.spot);
   if(G.keepnet.length<keepCap()) G.keepnet.push({sp:G.fish,kg:G.fishKg});
-  G.xp+=0.06+G.fish.rarity*0.03; if(G.xp>=1){G.xp-=1;G.level++;}
+  G.xp+=0.06+G.fish.rarity*0.03; if(G.xp>=1){G.xp-=1;G.level++;G.energyMax+=2;G.energy=G.energyMax;setMsg('LEVEL UP Lv '+G.level+' — energy max +2, luck up, energy refilled!');sfx.quest();}
   burst(760,430,42,RARITY[G.fish.rarity].color); sfx.catchFanfare(G.fish.rarity);
   checkQuests();
 }
