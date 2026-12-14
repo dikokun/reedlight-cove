@@ -182,7 +182,7 @@ function drawAnglerScene(){
   c.strokeStyle='#5c3d2e'; c.lineWidth=7; c.beginPath(); c.moveTo(368,452); c.quadraticCurveTo(430,360,tip.x,tip.y); c.stroke();
   c.strokeStyle='#c98a5a'; c.lineWidth=3; c.beginPath(); c.moveTo(368,452); c.quadraticCurveTo(430,360,tip.x,tip.y); c.stroke();
   // line + bobber / fish
-  let tx=G.bobX, ty=waterY(G.bobX); const showLine=G.state!=='idle'&&G.state!=='caught';
+  let tx=G.bobX, ty=waterY(G.bobX); const showLine=G.state!=='idle'&&G.state!=='caught'&&G.state!=='charging';
   if(G.state==='flying'){ const k=G.waitT/0.55; tx=lerp(tip.x,G.bobX,k); ty=lerp(tip.y,waterY(G.bobX),k)-Math.sin(k*Math.PI)*170; }
   if(G.state==='fight'||SHOT==='cover'||SHOT==='fight'){ tx=820+Math.sin(G.t*2.4)*30; ty=452+Math.sin(G.t*5)*26; }
   if(G.state==='caught'){ tx=760; ty=430; }
