@@ -13,7 +13,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 
 const G={
   t:0, state:'idle', panel:null, spot:0, time:2, bait:2, coins:150, gems:0, energy:30, energyMax:30,
-  level:1, xp:0, catches:0, dayCatch:0, dayKg:0, dayWorth:0, earned:0, rare:0, epic:0, legendary:0, mythic:0,
+  level:1, xp:0, catches:0, dayCatch:0, dayKg:0, dayWorth:0, earned:0, dayEarned:0, dayRare:0, dayEpic:0, rare:0, epic:0, legendary:0, mythic:0,
   gear:{rod:0,reel:0,line:0,box:0,sonar:0}, food:{snack:1,meal:0,feast:0}, baitStock:[20,5,3,2], keepnet:[], journal:{}, spotsCaught:new Set(),
   charge:0, castDist:0.78, bobX:880, bobY:520, waitT:0, biteT:0, fish:null, fishKg:0,
   fight:{pos:0.5,zone:0.5,vel:0,progress:0.42,tension:46,stamina:0.68,hist:[]},
@@ -59,7 +59,7 @@ function hookFish(){
 function landFish(){
   G.state='caught'; G.catches++; G.dayCatch++; G.dayKg=+(G.dayKg+G.fishKg).toFixed(1);
   const worth=Math.round(G.fish.price*(0.6+G.fishKg/Math.max(1,G.fish.kg[1])*0.9));
-  G.dayWorth+=worth; if(G.fish.rarity>=2)G.rare++; if(G.fish.rarity>=3)G.epic++; if(G.fish.rarity>=4)G.legendary++; if(G.fish.rarity===5)G.mythic++;
+  G.dayWorth+=worth; if(G.fish.rarity>=2){G.rare++;G.dayRare++;} if(G.fish.rarity>=3){G.epic++;G.dayEpic++;} if(G.fish.rarity>=4)G.legendary++; if(G.fish.rarity===5)G.mythic++;
   G.journal[G.fish.id]=(G.journal[G.fish.id]||0)+1; G.spotsCaught.add(G.spot);
   if(G.keepnet.length<keepCap()) G.keepnet.push({sp:G.fish,kg:G.fishKg});
   G.xp+=(0.025+G.fish.rarity*0.012)/(1+G.level*0.12); if(G.xp>=1&&G.level<20){G.xp-=1;G.level++;G.energyMax+=2;G.energy=G.energyMax;setMsg('LEVEL UP Lv '+G.level+' — energy max +2, luck up, energy refilled!');sfx.quest();}
@@ -72,19 +72,20 @@ function burst(x,y,n,col){ for(let i=0;i<n;i++) G.particles.push({x,y,vx:(rng()-
 function waterY(x){ return 512+Math.sin(G.t*2+x*0.01)*4; }
 function dailyQuests(){ const d=new Date(); const seed=d.getFullYear()*372+d.getMonth()*31+d.getDate(); const pool=[...QUESTS]; const out=[]; let x=seed; while(out.length<4&&pool.length){ x=(x*1664525+1013904223)>>>0; out.push(pool.splice(x%pool.length,1)[0]); } return out; }
 function checkQuests(){
-  const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
+  const vals={catches:G.dayCatch,rare:G.dayRare,earned:G.dayEarned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.dayEpic,legendary:G.legendary,species:Object.keys(G.journal).length};
+  const avals={catches:G.catches,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
   for(const q of dailyQuests()) if(!G.questDone.has(q.id)&&vals[q.key]>=q.target){G.questDone.add(q.id);G.coins+=q.reward;sfx.quest();setMsg('Quest done +'+q.reward+' coins: '+q.text);}
-  for(const a of ACHIEVEMENTS) if(!G.achDone.has(a.id)&&vals[a.key]>=a.target){G.achDone.add(a.id);setMsg('Achievement: '+a.text);}
+  for(const a of ACHIEVEMENTS) if(!G.achDone.has(a.id)&&avals[a.key]>=a.target){G.achDone.add(a.id);setMsg('Achievement: '+a.text);}
 }
 function fishPrice(k){ return Math.round(k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9)*sellBonus()); }
-function sellOne(i){ const k=G.keepnet[i]; if(!k)return; const v=fishPrice(k); G.coins+=v; G.earned+=v; G.keepnet.splice(i,1); sfx.coin(); setMsg('Sold '+k.sp.name+' for '+v+' coins'); checkQuests(); }
+function sellOne(i){ const k=G.keepnet[i]; if(!k)return; const v=fishPrice(k); G.coins+=v; G.earned+=v; G.dayEarned+=v; G.keepnet.splice(i,1); sfx.coin(); setMsg('Sold '+k.sp.name+' for '+v+' coins'); checkQuests(); }
 const FOODS=[{id:'snack',name:'🍙 Rice Snack',energy:8,price:30},{id:'meal',name:'🍱 Bento Meal',energy:18,price:70},{id:'feast',name:'🍲 Fisher Feast',energy:30,price:140}];
 function eatFood(id){ const f=FOODS.find(x=>x.id===id); if(!G.food[id]){setMsg('No '+f.name+' — buy in SHOP');return;} if(G.energy>=G.energyMax){setMsg('Energy full');return;} G.food[id]--; G.energy=Math.min(G.energyMax,G.energy+f.energy); sfx.quest(); setMsg('Ate '+f.name+': +'+f.energy+' energy'); }
 function buyFood(id){ const f=FOODS.find(x=>x.id===id); if(G.coins<f.price){setMsg('Need '+f.price+'c for '+f.name);return;} G.coins-=f.price; G.food[id]++; sfx.coin(); setMsg('Bought '+f.name); }
 function sellAll(){
   if(!G.keepnet.length){setMsg('Keepnet empty');return;}
   let sum=0; for(const k of G.keepnet) sum+=k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9);
-  sum=Math.round(sum*sellBonus()); G.coins+=sum; G.earned+=sum; G.keepnet=[]; sfx.coin(); setMsg('Sold catch for '+sum+' coins'); checkQuests();
+  sum=Math.round(sum*sellBonus()); G.coins+=sum; G.earned+=sum; G.dayEarned+=sum; G.keepnet=[]; sfx.coin(); setMsg('Sold catch for '+sum+' coins'); checkQuests();
 }
 function cook(){
   if(G.keepnet.length>=2){G.keepnet.splice(0,2);G.energy=Math.min(G.energyMax,G.energy+10);G.buff='soup';setMsg('Cooked Reed Soup: +10 energy, wider reel zone');sfx.quest();}
@@ -313,14 +314,15 @@ function drawPanel(){
   }
   if(G.panel==='quests'){
     text('★ QUESTS & ACHIEVEMENTS',220,128,26,'#ffd166');
-    const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
+    const vals={catches:G.dayCatch,rare:G.dayRare,earned:G.dayEarned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.dayEpic,legendary:G.legendary,species:Object.keys(G.journal).length};
+    const avals={catches:G.catches,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
     dailyQuests().forEach((q,i)=>{ const y=162+i*50,done=G.questDone.has(q.id);
       text((done?'✓ ':'○ ')+q.text,220,y,20,done?'#7ee08a':'#ffffff');
       text(Math.min(vals[q.key],q.target)+'/'+q.target+' · reward '+q.reward+'c',1040,y,17,'#ffe9a8','right');
       px(c,220,y+18,820,10,'#243b55'); px(c,220,y+18,820*clamp(vals[q.key]/q.target,0,1),10,'#37b24d'); });
     text('ACHIEVEMENTS ('+ACHIEVEMENTS.filter(a=>G.achDone.has(a.id)).length+'/'+ACHIEVEMENTS.length+')',220,386,20,'#7fd4e8');
-    ACHIEVEMENTS.forEach((a,i)=>{ const x=220+(i%3)*290,y=402+Math.floor(i/3)*38,done=G.achDone.has(a.id)||vals[a.key]>=a.target;
-      panel(x,y,270,30,'rgba(23,52,69,.9)',done?'#ffd166':'#5c677d'); text((done?'🏆 ':'🔒 ')+a.text+' '+Math.min(vals[a.key],a.target)+'/'+a.target,x+135,y+15,14,done?'#ffe9a8':'#8d99ae','center'); });
+    ACHIEVEMENTS.forEach((a,i)=>{ const x=220+(i%3)*290,y=402+Math.floor(i/3)*38,done=G.achDone.has(a.id);
+      panel(x,y,270,30,'rgba(23,52,69,.9)',done?'#ffd166':'#5c677d'); text((done?'🏆 ':'🔒 ')+a.text+' '+Math.min(avals[a.key],a.target)+'/'+a.target,x+135,y+15,14,done?'#ffe9a8':'#8d99ae','center'); });
   }
 }
 
@@ -368,7 +370,7 @@ function loadGame(){ if(SHOT)return; try{ const d=JSON.parse(localStorage.getIte
   Object.assign(G,{coins:d.coins,gems:d.gems,energy:d.energy,energyMax:d.energyMax,level:d.level,xp:d.xp,catches:d.catches,earned:d.earned,rare:d.rare,epic:d.epic||0,legendary:d.legendary||0,mythic:d.mythic,gear:d.gear,food:d.food,baitStock:d.baitStock,journal:d.journal,achDone:new Set(d.achDone)});
   G.keepnet=(d.keepnet||[]).map(k=>({sp:SPECIES.find(x=>x.id===k.id),kg:k.kg})).filter(k=>k.sp);
   if(d.date===new Date().toDateString()){ G.dayCatch=d.dayCatch;G.dayKg=d.dayKg;G.dayWorth=d.dayWorth;G.questDone=new Set(d.questDone); }
-  else { G.dayCatch=0;G.dayKg=0;G.dayWorth=0;G.questDone=new Set();G.energy=G.energyMax; setMsg('New day — quests reset, energy refilled!'); }
+  else { G.dayCatch=0;G.dayKg=0;G.dayWorth=0;G.dayEarned=0;G.dayRare=0;G.dayEpic=0;G.spotsCaught=new Set();G.questDone=new Set();G.energy=G.energyMax; setMsg('New day — quests reset, energy refilled!'); }
  }catch(e){} }
 loadGame(); setInterval(saveGame,3000); addEventListener('beforeunload',saveGame);
 window.__reedlight={G,sellAll,cook,startCharge,releaseCast,hookFish};
