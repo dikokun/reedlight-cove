@@ -14,7 +14,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const G={
   t:0, state:'idle', panel:null, spot:0, time:2, bait:2, coins:150, gems:0, energy:30, energyMax:30,
   level:1, xp:0, catches:0, dayCatch:0, dayKg:0, dayWorth:0, earned:0, rare:0, epic:0, legendary:0, mythic:0,
-  gear:{rod:0,reel:0,line:0,box:0,sonar:0}, food:{snack:1,meal:0,feast:0}, keepnet:[], journal:{}, spotsCaught:new Set(),
+  gear:{rod:0,reel:0,line:0,box:0,sonar:0}, food:{snack:1,meal:0,feast:0}, baitStock:[20,5,3,2], keepnet:[], journal:{}, spotsCaught:new Set(),
   charge:0, castDist:0.78, bobX:880, bobY:520, waitT:0, biteT:0, fish:null, fishKg:0,
   fight:{pos:0.5,zone:0.5,vel:0,progress:0.42,tension:46,stamina:0.68,hist:[]},
   msg:'Farther cast = rarer fish', msgT:0, particles:[], sonarT:0, luck:0, buff:'',
@@ -38,11 +38,11 @@ function sellBonus(){ return 1+G.gear.box*0.12; }
 function zoneWidth(){ return 0.20+G.gear.reel*0.035+(G.buff==='soup'?0.05:0); }
 function tensionTol(){ return 1+G.gear.line*0.28; }
 
-function startCharge(){ if(G.state!=='idle'||G.panel) return; if(G.energy<=0){setMsg('Out of energy — sell fish or cook a skewer (C)');return;} G.state='charging'; G.charge=0; }
+function startCharge(){ if(G.state!=='idle'||G.panel) return; if(G.energy<=0){setMsg('Out of energy — eat food from BAG (I)');return;} if(G.baitStock[G.bait]<=0){setMsg('Out of '+BAITS[G.bait].name+' — buy bait in SHOP or press B');return;} G.state='charging'; G.charge=0; }
 function releaseCast(){
   if(G.state!=='charging') return;
   G.castDist=clamp(0.25+G.charge*(0.62+G.gear.rod*0.09),0.25,1);
-  G.bobX=560+G.castDist*560; G.state='flying'; G.waitT=0; G.energy--; sfx.cast();
+  G.bobX=560+G.castDist*560; G.state='flying'; G.waitT=0; G.energy--; G.baitStock[G.bait]--; sfx.cast();
   setMsg('Cast '+Math.round(G.castDist*18)+' m — watch for bubbles…');
 }
 function landBobber(){ G.state='waiting'; G.waitT=0; G.splash=1; burst(G.bobX,waterY(G.bobX),18,'#dff6ff'); sfx.plop();
@@ -216,7 +216,7 @@ function drawHUD(){
   if(!G.panel){ // spot/time/bait chips right
   chip(1016,86,250,'📍 '+SPOTS[G.spot].name,'#7ee08a');
   chip(1016,128,250,TIMES[G.time].icon+' '+TIMES[G.time].name+' · '+TIMES[G.time].note,'#ffd166');
-  chip(1016,170,250,BAITS[G.bait].icon+' '+BAITS[G.bait].name+' bait','#ffafcc');
+  chip(1016,170,250,BAITS[G.bait].icon+' '+BAITS[G.bait].name+' bait x'+G.baitStock[G.bait],'#ffafcc');
   // day log right
   panel(1016,214,250,168,'rgba(16,34,46,.86)','#7ee08a');
   text('DAY LOG',1032,236,18,'#7ee08a');
@@ -274,8 +274,8 @@ function drawPanel(){
       if(tier<3) button(880,y,170,44,'UPGRADE '+g.prices[tier+1]+'c',()=>buyGear(g),'#ffd166',16);
       else text('MAX',965,y+22,18,'#7ee08a','center');
     });
-    text('FOOD (eat from BAG when energy runs out):',220,438,18,'#7ee08a'); FOODS.forEach((f,i)=>button(220+i*205,452,190,42,f.name+' +'+f.energy+'⚡ '+f.price+'c',()=>buyFood(f.id),'#7ee08a',14)); text('BAIT — all free (press B to switch):',220,522,18,'#ffafcc');
-    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name+' FREE',()=>{G.bait=i;setMsg('Bait: '+b.name+' — '+b.note);},i===G.bait?'#7ee08a':'#57b8ff',15));
+    text('FOOD (eat from BAG when energy runs out):',220,438,18,'#7ee08a'); FOODS.forEach((f,i)=>button(220+i*205,452,190,42,f.name+' +'+f.energy+'⚡ '+f.price+'c',()=>buyFood(f.id),'#7ee08a',14)); text('BAIT — click buys x5 and equips (B switches, 1 used per cast):',220,522,18,'#ffafcc');
+    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name+' x'+G.baitStock[i]+' · buy5 '+(b.price*5)+'c',()=>{const cost=b.price*5; if(G.coins<cost){setMsg('Need '+cost+'c for 5 '+b.name);return;} G.coins-=cost; G.baitStock[i]+=5; G.bait=i; sfx.coin(); setMsg('Bought 5 '+b.name+' for '+cost+'c — stock '+G.baitStock[i]);},i===G.bait?'#7ee08a':'#57b8ff',15));
     button(220,586,240,0,'',()=>{});
   }
   if(G.panel==='bag'){
@@ -287,7 +287,7 @@ function drawPanel(){
       text(fishPrice(k)+'c',760,y+20,17,'#ffe9a8','right');
       button(800,y,120,34,'SELL',()=>sellOne(i),'#ffd166',15); });
     if(G.keepnet.length) button(800,182+Math.min(8,G.keepnet.length)*40,120,36,'SELL ALL',()=>sellAll(),'#7ee08a',15);
-    text('GEAR: '+GEAR.map(g=>g.name+' '+g.tiers[G.gear[g.id]]).join(' · '),220,528,16,'#bfefff');
+    text('GEAR: '+GEAR.map(g=>g.name+' '+g.tiers[G.gear[g.id]]).join(' · '),220,520,16,'#bfefff'); text('BAIT STOCK: '+BAITS.map((b,i)=>b.name+' x'+G.baitStock[i]).join(' · '),220,544,16,'#ffafcc');
     text('FOOD:',220,560,17,'#7ee08a');
     FOODS.forEach((f,i)=>button(300+i*255,538,240,42,f.name+' x'+G.food[f.id]+' +'+f.energy+'⚡ EAT',()=>eatFood(f.id),'#7ee08a',14));
   }
