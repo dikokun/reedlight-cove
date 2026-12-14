@@ -79,7 +79,7 @@ function checkQuests(){
 }
 function fishPrice(k){ return Math.round(k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9)*sellBonus()); }
 function sellOne(i){ const k=G.keepnet[i]; if(!k)return; const v=fishPrice(k); G.coins+=v; G.earned+=v; G.dayEarned+=v; G.keepnet.splice(i,1); sfx.coin(); setMsg('Sold '+k.sp.name+' for '+v+' coins'); checkQuests(); }
-const FOODS=[{id:'snack',name:'🍙 Rice Snack',energy:8,price:30},{id:'meal',name:'🍱 Bento Meal',energy:18,price:70},{id:'feast',name:'🍲 Fisher Feast',energy:30,price:140}];
+const FOODS=[{id:'snack',name:'🍙 Rice Snack',energy:8,price:35},{id:'meal',name:'🍱 Bento Meal',energy:18,price:70},{id:'feast',name:'🍲 Fisher Feast',energy:30,price:110}];
 function eatFood(id){ const f=FOODS.find(x=>x.id===id); if(!G.food[id]){setMsg('No '+f.name+' — buy in SHOP');return;} if(G.energy>=G.energyMax){setMsg('Energy full');return;} G.food[id]--; G.energy=Math.min(G.energyMax,G.energy+f.energy); sfx.quest(); setMsg('Ate '+f.name+': +'+f.energy+' energy'); }
 function buyFood(id){ const f=FOODS.find(x=>x.id===id); if(G.coins<f.price){setMsg('Need '+f.price+'c for '+f.name);return;} G.coins-=f.price; G.food[id]++; sfx.coin(); setMsg('Bought '+f.name); }
 function sellAll(){
@@ -247,7 +247,7 @@ function drawFightUI(){
   // progress + tension
   text('LAND IT',x,y+48,14,'#7ee08a'); px(c,x+82,y+40,240,14,'#243b55'); px(c,x+82,y+40,240*clamp(f.progress,0,1),14,'#37b24d');
   text('TENSION',x+350,y+48,14,f.tension>78?'#ff5964':'#ffd166'); px(c,x+438,y+40,182,14,'#243b55'); px(c,x+438+182*0.3,y+40,182*0.4,14,'rgba(55,178,77,.65)');
-  px(c,x+438,y+40,182*f.tension/100,14,f.tension>78?'#ff5964':f.tension>55?'#ffb340':'#57b8ff');
+  px(c,x+438+182*0.85,y+36,3,22,'#ff5964'); text('SNAP',x+438+182*0.85,y+66,11,'#ff5964','center'); px(c,x+438,y+40,182*f.tension/100,14,f.tension>78?'#ff5964':f.tension>55?'#ffb340':'#57b8ff');
   // tension history sparkline
   c.strokeStyle='#7fd4e8';c.lineWidth=2;c.beginPath();
   f.hist.forEach((v,i)=>{const hx=x+i*(w/60),hy=y-34-(v-0.5)*18; i?c.lineTo(hx,hy):c.moveTo(hx,hy);}); c.stroke();
@@ -271,10 +271,10 @@ function drawPanel(){
   panel(190,92,900,520,'rgba(13,30,42,.97)','#ffd166');
   button(1028,104,44,40,'✕',()=>G.panel=null,'#ff5964',18);
   if(G.panel==='shop'){
-    text('🛒 TACKLE SHOP — coins '+G.coins+' · keepnet worth today '+G.dayWorth+'c',220,128,26,'#ffd166');
+    text('🛒 TACKLE SHOP — coins '+G.coins+' · keepnet '+G.dayWorth+'c',220,128,26,'#ffd166'); button(880,104,150,40,'💰 SELL FISH',()=>sellAll(),'#7ee08a',16);
     GEAR.forEach((g,i)=>{ const y=158+i*54,tier=G.gear[g.id];
       text(g.name,220,y+16,20,'#ffffff'); text(g.tiers[tier]+'  '+'●'.repeat(tier+1)+'○'.repeat(3-tier),390,y+16,18,'#7fd4e8');
-      text(g.note,390,y+40,15,'#b8c7c9');
+      text(g.note+'  ['+['cast 11m','cast 13m','cast 16m','cast 18m'][tier]+']',390,y+40,15,'#b8c7c9');
       if(tier<3) button(880,y,170,44,'UPGRADE '+g.prices[tier+1]+'c',()=>buyGear(g),'#ffd166',16);
       else text('MAX',965,y+22,18,'#7ee08a','center');
     });
