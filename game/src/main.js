@@ -308,10 +308,14 @@ function drawPanel(){
   }
   if(G.panel==='journal'){
     text('📖 FISH JOURNAL — '+Object.keys(G.journal).length+'/'+SPECIES.length+' species',220,128,26,'#ffd166');
-    SPECIES.forEach((s,i)=>{ const x=220+(i%3)*290,y=152+Math.floor(i/3)*62,known=G.journal[s.id];
-      panel(x,y,270,54,'rgba(23,52,69,.9)',RARITY[s.rarity].color);
-      if(known) drawFish(c,s,x+52,y+30,0.62,1,G.t); else text('???',x+52,y+30,20,'#5c677d','center');
-      text(known?s.name:'Unknown',x+100,y+20,16,'#ffffff'); text(RARITY[s.rarity].name+' · '+['Lake','River','Moon Pier'][s.spot],x+100,y+42,13,RARITY[s.rarity].color); });
+    let jy=152;
+    for(let r=0;r<6;r++){ const list=SPECIES.filter(s=>s.rarity===r);
+      text(RARITY[r].name+' ('+list.filter(s=>G.journal[s.id]).length+'/'+list.length+')',220,jy+16,17,RARITY[r].color);
+      list.forEach((s,i)=>{ const x=360+(i%4)*180,y=jy+Math.floor(i/4)*54,known=G.journal[s.id];
+        panel(x,y,168,46,'rgba(23,52,69,.9)',RARITY[r].color);
+        if(known) drawFish(c,s,x+32,y+24,0.45,1,G.t); else text('???',x+32,y+24,16,'#5c677d','center');
+        text(known?s.name:'Unknown',x+66,y+18,13,'#ffffff'); text(['Lake','River','Moon Pier'][s.spot],x+66,y+37,12,'#b8c7c9'); });
+      jy+=Math.ceil(list.length/4)*54+8; }
   }
   if(G.panel==='quests'){
     text('★ QUESTS & ACHIEVEMENTS',220,128,26,'#ffd166');
