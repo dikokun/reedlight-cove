@@ -136,6 +136,9 @@ function drawWorld(){
   // clouds pixel
   c.fillStyle='rgba(255,255,255,.85)';
   for(const [cx,cy,s] of [[150,90,1],[520,64,0.8],[860,120,1.1],[240,170,0.7]]){ const ox=((G.t*6*s+cx)%1400)-60; px(c,ox,cy,120*s,24*s,'rgba(255,255,255,.85)'); px(c,ox+24*s,cy-18*s,70*s,20*s,'rgba(255,255,255,.85)'); }
+  // distant pixel mountains
+  c.fillStyle=night?'rgba(60,70,130,.8)':'rgba(110,140,175,.45)';
+  for(const [mx,mh] of [[180,105],[430,135],[700,100],[950,125]]){ c.beginPath(); c.moveTo(mx-160,380); c.lineTo(mx,380-mh); c.lineTo(mx+160,380); c.closePath(); c.fill(); px(c,mx-12,380-mh,24,10,'rgba(255,255,255,.75)'); }
   // hills + shore
   px(c,0,360,W,90,spot.hill); px(c,0,330,420,50,spot.hill); px(c,760,340,520,44,spot.hill);
   px(c,0,424,W,26,'#e9d8a6');
@@ -145,14 +148,18 @@ function drawWorld(){
   px(c,0,450,W,270,spot.water); px(c,0,450,W,10,'#dff6ff');
   for(let i=0;i<7;i++) px(c,0,486+i*34,W,16,i%2?'rgba(255,255,255,.10)':'rgba(0,0,0,.08)');
   px(c,0,650,W,70,spot.deep);
+  // cast-distance bands: farther = darker water, rarer fish
+  px(c,560,450,240,270,'rgba(255,255,255,.06)'); px(c,800,450,240,270,'rgba(0,40,80,.14)'); px(c,1040,450,240,270,'rgba(0,20,60,.26)');
+  text('SHALLOW',680,468,14,'rgba(255,255,255,.75)','center'); text('DEEP',920,468,14,'rgba(255,255,255,.85)','center'); text('RARE ZONE',1160,468,14,'#ffd166','center');
+  drawFish(c,SPECIES[1],700,590,0.55,1,G.t); drawFish(c,SPECIES[5],940,610,0.7,-1,G.t); drawFish(c,SPECIES[12],1140,585,0.85,1,G.t);
   // sparkles / lily pads / reeds
   for(let i=0;i<36;i++){ const x=(i*97+G.t*22)%1280,y=468+(i*53)%210; px(c,x,y,22,4,'rgba(255,255,255,.55)'); }
   for(const [x,y] of [[150,560],[1120,600],[980,540],[220,650]]){ px(c,x,y,64,14,'#4e937a'); px(c,x+10,y-4,44,8,'#6ab04c'); px(c,x+26,y-12,12,10,'#ffafcc'); }
   for(let i=0;i<14;i++){ const x=30+i*92,y=470+((i*29)%30); px(c,x,y-46,5,48,'#386641'); px(c,x+10,y-36,5,38,'#4e937a'); px(c,x-2,y-56,9,16,'#8a5a3b'); }
   if(night) for(let i=0;i<26;i++) sparkle(c,(i*151)%1280,480+(i*67)%200,5,'#7fffd4');
   // sonar silhouettes
-  if(G.sonarT>0){ panel(760,452,430,104,'rgba(8,30,44,.55)','#57b8ff'); text('SONAR · depth 6.2 m · 3 fish below',975,470,16,'#bfefff','center');
-    drawFish(c,SPECIES[5],860,518,0.6,1,G.t); drawFish(c,SPECIES[12],1010,528,0.75,-1,G.t); drawFish(c,SPECIES[1],1120,505,0.45,1,G.t); }
+  if(G.sonarT>0){ panel(880,452,360,104,'rgba(8,30,44,.55)','#57b8ff'); text('SONAR · 6.2 m · 3 fish',1060,470,16,'#bfefff','center');
+    drawFish(c,SPECIES[5],950,518,0.55,1,G.t); drawFish(c,SPECIES[12],1080,528,0.7,-1,G.t); drawFish(c,SPECIES[1],1180,505,0.4,1,G.t); }
 }
 
 function rodTip(){ const bend=G.state==='fight'?34:G.state==='charging'?18:6; return {x:470,y:300+bend*0.4,bend}; }
@@ -166,10 +173,10 @@ function drawAnglerScene(){
   // line + bobber / fish
   let tx=G.bobX, ty=waterY(G.bobX);
   if(G.state==='flying'){ const k=G.waitT/0.55; tx=lerp(tip.x,G.bobX,k); ty=lerp(tip.y,waterY(G.bobX),k)-Math.sin(k*Math.PI)*170; }
-  if(G.state==='fight'||SHOT==='cover'||SHOT==='fight'){ tx=880+Math.sin(G.t*2.4)*36; ty=452+Math.sin(G.t*5)*26; }
+  if(G.state==='fight'||SHOT==='cover'||SHOT==='fight'){ tx=820+Math.sin(G.t*2.4)*30; ty=452+Math.sin(G.t*5)*26; }
   if(G.state==='caught'){ tx=760; ty=430; }
   c.strokeStyle=G.state==='fight'&&G.fight.tension>78?'#ff5964':'rgba(255,255,255,.92)'; c.lineWidth=G.state==='fight'?3:2;
-  c.beginPath(); c.moveTo(tip.x,tip.y); c.quadraticCurveTo((tip.x+tx)/2,Math.min(tip.y,ty)-40,tx,ty); c.stroke();
+  c.beginPath(); c.moveTo(tip.x,tip.y); c.quadraticCurveTo((tip.x+tx)/2,Math.min(tip.y,ty)+(G.state==='fight'?26:-30),tx,ty); c.stroke();
   if(G.state==='waiting'||G.state==='bite'||G.state==='flying'){
     px(c,tx-8,ty-14,16,14,'#e63946'); px(c,tx-8,ty-4,16,8,'#ffffff');
     if(G.state==='waiting'&&G.waitT>G.biteAt-0.8){ for(let i=0;i<5;i++) sparkle(c,tx-30+i*15,ty-16-((G.t*40+i*13)%26),4,'#dff6ff'); }
@@ -177,7 +184,8 @@ function drawAnglerScene(){
   }
   if(G.state==='fight'||SHOT==='cover'||SHOT==='fight'){
     // splashes + fish on line, jumping
-    for(let i=0;i<8;i++) px(c,tx-50+i*14,waterY(tx)-8-((G.t*90+i*17)%34),6,10,'#dff6ff');
+    for(let i=0;i<10;i++) px(c,tx-60+i*13,waterY(tx)-10-((G.t*110+i*19)%44),7,12,'#dff6ff');
+    c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();c.ellipse(tx,waterY(tx)+8,34+i*26+Math.sin(G.t*4)*4,8+i*5,0,0,Math.PI*2);c.stroke();}
     drawFish(c,G.fish,tx,ty,1.9,-1,G.t*2);
     panel(tx-150,ty-98,300,36,'rgba(16,34,46,.82)',RARITY[G.fish.rarity].color); text(G.fish.name+' · '+G.fishKg+' kg',tx,ty-80,20,RARITY[G.fish.rarity].color,'center');
   }
@@ -210,7 +218,7 @@ function drawHUD(){
   if(!G.keepnet.length) text('No fish yet — cast!',1032,270,15,'#b8c7c9');
   } // bottom bar
   panel(14,650,1252,58,'rgba(16,34,46,.92)','#ffd166');
-  const act=G.state==='idle'?'HOLD SPACE / MOUSE — CAST':G.state==='charging'?'RELEASE TO CAST '+Math.round((0.25+G.charge*0.8)*18)+' m':G.state==='waiting'?'WAIT FOR BUBBLES…':G.state==='bite'?'HOOK! SPACE!':G.state==='fight'?'HOLD LIFT · RELEASE DROP':'SPACE — KEEP FISHING';
+  const act=G.state==='idle'?'HOLD SPACE / MOUSE — CAST':G.state==='charging'?'RELEASE TO CAST '+Math.round((0.25+G.charge*0.8)*18)+' m':G.state==='waiting'?'WAIT FOR BUBBLES…':G.state==='bite'?'HOOK! SPACE!':G.state==='fight'?'HOLD TO REEL · RELEASE TO SLACK':'SPACE — KEEP FISHING';
   button(470,658,340,42,act,()=>{},G.state==='bite'?'#ff5964':'#ffd166',17);
   if(G.state==='charging'){ px(c,440,642,400,10,'#243b55'); px(c,440,642,400*G.charge,10,G.charge>0.85?'#ff5964':'#ffd166'); }
   text(G.msg.slice(0,34),30,679,15,'#dff6ff');
@@ -228,7 +236,7 @@ function drawFightUI(){
   px(c,x+f.pos*w-5,y-6,10,42,'#ffd166'); drawFish(c,G.fish,x+f.pos*w,y+15,0.42,1,G.t*3);
   // progress + tension
   text('LAND IT',x,y+48,14,'#7ee08a'); px(c,x+82,y+40,240,14,'#243b55'); px(c,x+82,y+40,240*clamp(f.progress,0,1),14,'#37b24d');
-  text('TENSION',x+350,y+48,14,f.tension>78?'#ff5964':'#ffd166'); px(c,x+438,y+40,182,14,'#243b55');
+  text('TENSION',x+350,y+48,14,f.tension>78?'#ff5964':'#ffd166'); px(c,x+438,y+40,182,14,'#243b55'); px(c,x+438+182*0.3,y+40,182*0.4,14,'rgba(55,178,77,.65)');
   px(c,x+438,y+40,182*f.tension/100,14,f.tension>78?'#ff5964':f.tension>55?'#ffb340':'#57b8ff');
   // tension history sparkline
   c.strokeStyle='#7fd4e8';c.lineWidth=2;c.beginPath();
