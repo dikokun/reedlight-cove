@@ -279,7 +279,7 @@ function drawPanel(){
       else text('MAX',965,y+22,18,'#7ee08a','center');
     });
     text('FOOD (eat from BAG when energy runs out):',220,438,18,'#7ee08a'); FOODS.forEach((f,i)=>button(220+i*205,452,190,42,f.name+' +'+f.energy+'⚡ '+f.price+'c',()=>buyFood(f.id),'#7ee08a',14)); text('BAIT — click buys x5 and equips (B switches, 1 used per cast):',220,522,18,'#ffafcc');
-    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name+' x'+G.baitStock[i]+' · buy5 '+(b.price*5)+'c',()=>{const cost=b.price*5; if(G.coins<cost){setMsg('Need '+cost+'c for 5 '+b.name);return;} G.coins-=cost; G.baitStock[i]+=5; G.bait=i; sfx.coin(); setMsg('Bought 5 '+b.name+' for '+cost+'c — stock '+G.baitStock[i]);},i===G.bait?'#7ee08a':'#57b8ff',15));
+    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name.split(' ')[0]+' x'+G.baitStock[i]+' · '+(b.price*5)+'c/5',()=>{const cost=b.price*5; if(G.coins<cost){setMsg('Need '+cost+'c for 5 '+b.name);return;} G.coins-=cost; G.baitStock[i]+=5; G.bait=i; sfx.coin(); setMsg('Bought 5 '+b.name+' for '+cost+'c — stock '+G.baitStock[i]);},i===G.bait?'#7ee08a':'#57b8ff',15));
     button(220,586,240,0,'',()=>{});
   }
   if(G.panel==='bag'){
