@@ -339,7 +339,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();press();}
   if(e.key>='1'&&e.key<='3'){G.spot=+e.key-1;setMsg('Spot: '+SPOTS[G.spot].name);}
   if(e.key==='t'||e.key==='T'){G.time=(G.time+1)%4;setMsg(TIMES[G.time].name+': '+TIMES[G.time].note);}
-  if(e.key==='b'||e.key==='B'){G.bait=(G.bait+1)%4;setMsg('Bait: '+BAITS[G.bait].name);}
+  if(e.key==='b'||e.key==='B'){G.bait=(G.bait+1)%4;setMsg('Bait: '+BAITS[G.bait].name+' x'+G.baitStock[G.bait]+' — '+BAITS[G.bait].note);}
   if(e.key==='r'||e.key==='R'){G.sonarT=2.2;sfx.bite();setMsg('Sonar ping — fish below!');}
   if(e.key==='Enter'){sellAll(); if(G.state==='caught')G.state='idle';}
   if(e.key==='c'||e.key==='C')cook();
