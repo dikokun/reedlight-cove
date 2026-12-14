@@ -206,8 +206,8 @@ function drawHUD(){
   text('🐟 CATCH '+G.dayCatch+' · '+G.dayKg+' kg',730,41,20,'#bfefff');
   text('DAY WORTH '+G.dayWorth+'c',1010,41,21,'#7ee08a');
   // left menu
-  const menu=[['🗺 MAP','map'],['🛒 SHOP','shop'],['📖 JOURNAL','journal'],['★ QUESTS','quests'],['🎒 TACKLE','shop']];
-  menu.forEach((m,i)=>button(14,86+i*56,132,46,m[0],()=>{G.panel=G.panel===m[1]?null:m[1];sfx.click();},'#57b8ff',16));
+  const menu=[['🗺 MAP','map'],['🛒 SHOP','shop'],['📖 JOURNAL','journal'],['★ QUESTS','quests'],['💰 SELL','sell']];
+  menu.forEach((m,i)=>button(14,86+i*56,132,46,m[0],()=>{if(m[1]==='sell'){sellAll();return;}G.panel=G.panel===m[1]?null:m[1];sfx.click();},'#57b8ff',16));
   if(!G.panel){ // spot/time/bait chips right
   chip(1016,86,250,'📍 '+SPOTS[G.spot].name,'#7ee08a');
   chip(1016,128,250,TIMES[G.time].icon+' '+TIMES[G.time].name+' · '+TIMES[G.time].note,'#ffd166');
