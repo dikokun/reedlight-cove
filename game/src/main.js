@@ -108,12 +108,12 @@ function update(dt){
   else if(G.state==='fight'&&!SHOT){
     const f=G.fight, r=G.fish.rarity, style=G.fish.fight;
     // rarity drives the fight: common slow+predictable, mythic fast+erratic
-    const spd=0.30+r*0.22, frq=0.7+r*0.35;
+    const spd=0.30+r*0.10, frq=0.7+r*0.22;
     let pull=0;
-    if(style==='shaker') pull=Math.sin(G.t*7*frq)*(0.45+r*0.16);
-    if(style==='runner') pull=Math.sin(G.t*1.7*frq)*(0.5+r*0.14)+Math.sin(G.t*4.3*frq)*(0.08+r*0.06);
-    if(style==='diver') pull=(0.25+r*0.13)+Math.sin(G.t*2.2*frq)*(0.18+r*0.07);
-    if(style==='dasher') pull=(Math.sin(G.t*3.1*frq)>(0.75-r*0.09)?(0.7+r*0.22):-(0.15+r*0.08));
+    if(style==='shaker') pull=Math.sin(G.t*7*frq)*(0.45+r*0.08);
+    if(style==='runner') pull=Math.sin(G.t*1.7*frq)*(0.5+r*0.08)+Math.sin(G.t*4.3*frq)*(0.08+r*0.04);
+    if(style==='diver') pull=(0.25+r*0.08)+Math.sin(G.t*2.2*frq)*(0.18+r*0.04);
+    if(style==='dasher') pull=(Math.sin(G.t*3.1*frq)>(0.75-r*0.06)?(0.7+r*0.12):-(0.15+r*0.05));
     f.pos=clamp(f.pos+pull*dt*spd*2.2*f.stamina,0.03,0.97);
     f.zone=clamp(f.zone+(holding?0.85:-0.85)*dt,0.03,0.97);
     const inside=Math.abs(f.pos-f.zone)<zoneWidth()/2;
