@@ -137,7 +137,7 @@ function drawWorld(){
   c.fillStyle='rgba(255,255,255,.85)';
   for(const [cx,cy,s] of [[150,90,1],[520,64,0.8],[860,120,1.1],[240,170,0.7]]){ const ox=((G.t*6*s+cx)%1400)-60; px(c,ox,cy,120*s,24*s,'rgba(255,255,255,.85)'); px(c,ox+24*s,cy-18*s,70*s,20*s,'rgba(255,255,255,.85)'); }
   // distant pixel mountains
-  c.fillStyle=night?'rgba(60,70,130,.8)':'rgba(110,140,175,.45)';
+  c.fillStyle=night?'rgba(60,70,130,.8)':'#7a8fb5';
   for(const [mx,mh] of [[180,105],[430,135],[700,100],[950,125]]){ c.beginPath(); c.moveTo(mx-160,380); c.lineTo(mx,380-mh); c.lineTo(mx+160,380); c.closePath(); c.fill(); px(c,mx-12,380-mh,24,10,'rgba(255,255,255,.75)'); }
   // hills + shore
   px(c,0,360,W,90,spot.hill); px(c,0,330,420,50,spot.hill); px(c,760,340,520,44,spot.hill);
