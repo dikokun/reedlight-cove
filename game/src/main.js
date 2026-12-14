@@ -117,7 +117,7 @@ function update(dt){
     if(style==='diver') pull=Math.sin(G.t*1.4*frq)*(0.55+r*0.08)+Math.sin(G.t*3.7*frq)*0.18;
     if(style==='dasher') pull=(Math.sin(G.t*3.1*frq)>(0.75-r*0.06)?(0.7+r*0.12):-(0.15+r*0.05));
     f.pos=clamp(f.pos+pull*dt*spd*2.2*f.stamina,0.03,0.97);
-    f.zone=clamp(f.zone+(holding?0.85:-0.85)*dt,0.03,0.97);
+    f.zone=clamp(f.zone+(holding?0.85:-0.85)*dt,zoneWidth()/2,1-zoneWidth()/2);
     const inside=Math.abs(f.pos-f.zone)<zoneWidth()/2;
     if(inside){ f.progress+=dt*(0.20-G.fish.rarity*0.022); f.stamina-=dt*(0.075-G.fish.rarity*0.008); f.tension-=dt*16; if(Math.random()<dt*7)sfx.reel(); }
     else { f.progress-=dt*0.045; f.tension+=dt*(13+r*3)/tensionTol(); }
