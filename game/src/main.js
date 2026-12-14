@@ -107,15 +107,17 @@ function update(dt){
   else if(G.state==='bite'){ G.biteT+=dt; if(G.biteT>0.9) loseFish('It got away — hook on the bubbles!'); }
   else if(G.state==='fight'&&!SHOT){
     const f=G.fight, r=G.fish.rarity, style=G.fish.fight;
+    // rarity drives the fight: common slow+predictable, mythic fast+erratic
+    const spd=0.30+r*0.22, frq=0.7+r*0.35;
     let pull=0;
-    if(style==='shaker') pull=Math.sin(G.t*7)*0.85;
-    if(style==='runner') pull=Math.sin(G.t*1.7)*0.75+Math.sin(G.t*4.3)*0.2;
-    if(style==='diver') pull=0.55+Math.sin(G.t*2.2)*0.3;
-    if(style==='dasher') pull=(Math.sin(G.t*3.1)>0.55?1:-0.35);
-    f.pos=clamp(f.pos+pull*dt*(0.34+r*0.07)*f.stamina,0.03,0.97);
+    if(style==='shaker') pull=Math.sin(G.t*7*frq)*(0.45+r*0.16);
+    if(style==='runner') pull=Math.sin(G.t*1.7*frq)*(0.5+r*0.14)+Math.sin(G.t*4.3*frq)*(0.08+r*0.06);
+    if(style==='diver') pull=(0.25+r*0.13)+Math.sin(G.t*2.2*frq)*(0.18+r*0.07);
+    if(style==='dasher') pull=(Math.sin(G.t*3.1*frq)>(0.75-r*0.09)?(0.7+r*0.22):-(0.15+r*0.08));
+    f.pos=clamp(f.pos+pull*dt*spd*2.2*f.stamina,0.03,0.97);
     f.zone=clamp(f.zone+(holding?0.85:-0.85)*dt,0.03,0.97);
     const inside=Math.abs(f.pos-f.zone)<zoneWidth()/2;
-    if(inside){ f.progress+=dt*(0.16-G.fish.rarity*0.012); f.stamina-=dt*0.055; f.tension-=dt*16; if(Math.random()<dt*7)sfx.reel(); }
+    if(inside){ f.progress+=dt*(0.20-G.fish.rarity*0.022); f.stamina-=dt*(0.075-G.fish.rarity*0.008); f.tension-=dt*16; if(Math.random()<dt*7)sfx.reel(); }
     else { f.progress-=dt*0.045; f.tension+=dt*(13+r*3)/tensionTol(); }
     if(holding&&f.tension>82) f.tension+=dt*14; // mashing spikes tension: release!
     f.tension=clamp(f.tension,0,100); f.hist.push(f.pos); if(f.hist.length>60)f.hist.shift();
