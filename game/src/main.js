@@ -1,8 +1,8 @@
 // Reedlight Cove: cozy pixel fishing. Cast distance, read bubbles, hook, reel-bar fight with tension.
-import { SPECIES, RARITY, pickSpecies } from './data-species.js';
-import { SPOTS, TIMES, BAITS, GEAR, QUESTS, ACHIEVEMENTS, RECIPES } from './data-spots-gear.js';
-import { px, drawFish, drawAngler, drawBoat, drawTree, drawHouse, sparkle } from './pixel-art.js';
-import { sfx } from './audio-sfx.js';
+import { SPECIES, RARITY, pickSpecies } from './data-species.js?v=21';
+import { SPOTS, TIMES, BAITS, GEAR, QUESTS, ACHIEVEMENTS, RECIPES } from './data-spots-gear.js?v=21';
+import { px, drawFish, drawAngler, drawBoat, drawTree, drawHouse, sparkle } from './pixel-art.js?v=21';
+import { sfx } from './audio-sfx.js?v=21';
 
 const cv=document.getElementById('game'), c=cv.getContext('2d');
 c.imageSmoothingEnabled=false;
