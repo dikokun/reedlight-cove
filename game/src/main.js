@@ -361,4 +361,13 @@ addEventListener('pointerup',release);
 let last=performance.now();
 function frame(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; update(SHOT?0.016:dt); draw(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
+// save + daily quest reset
+function saveGame(){ if(SHOT)return; try{ localStorage.setItem('reedlight',JSON.stringify({date:new Date().toDateString(),coins:G.coins,gems:G.gems,energy:G.energy,energyMax:G.energyMax,level:G.level,xp:G.xp,catches:G.catches,dayCatch:G.dayCatch,dayKg:G.dayKg,dayWorth:G.dayWorth,earned:G.earned,rare:G.rare,epic:G.epic,legendary:G.legendary,mythic:G.mythic,gear:G.gear,food:G.food,baitStock:G.baitStock,journal:G.journal,questDone:[...G.questDone],achDone:[...G.achDone],keepnet:G.keepnet.map(k=>({id:k.sp.id,kg:k.kg}))})); }catch(e){} }
+function loadGame(){ if(SHOT)return; try{ const d=JSON.parse(localStorage.getItem('reedlight')||'null'); if(!d)return;
+  Object.assign(G,{coins:d.coins,gems:d.gems,energy:d.energy,energyMax:d.energyMax,level:d.level,xp:d.xp,catches:d.catches,earned:d.earned,rare:d.rare,epic:d.epic||0,legendary:d.legendary||0,mythic:d.mythic,gear:d.gear,food:d.food,baitStock:d.baitStock,journal:d.journal,achDone:new Set(d.achDone)});
+  G.keepnet=(d.keepnet||[]).map(k=>({sp:SPECIES.find(x=>x.id===k.id),kg:k.kg})).filter(k=>k.sp);
+  if(d.date===new Date().toDateString()){ G.dayCatch=d.dayCatch;G.dayKg=d.dayKg;G.dayWorth=d.dayWorth;G.questDone=new Set(d.questDone); }
+  else { G.dayCatch=0;G.dayKg=0;G.dayWorth=0;G.questDone=new Set();G.energy=G.energyMax; setMsg('New day — quests reset, energy refilled!'); }
+ }catch(e){} }
+loadGame(); setInterval(saveGame,3000); addEventListener('beforeunload',saveGame);
 window.__reedlight={G,sellAll,cook,startCharge,releaseCast,hookFish};
