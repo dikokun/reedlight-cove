@@ -274,7 +274,7 @@ function drawPanel(){
     text('🛒 TACKLE SHOP — coins '+G.coins+' · keepnet '+G.dayWorth+'c',220,128,26,'#ffd166'); button(880,104,150,40,'💰 SELL FISH',()=>sellAll(),'#7ee08a',16);
     GEAR.forEach((g,i)=>{ const y=158+i*54,tier=G.gear[g.id];
       text(g.name,220,y+16,20,'#ffffff'); text(g.tiers[tier]+'  '+'●'.repeat(tier+1)+'○'.repeat(3-tier),390,y+16,18,'#7fd4e8');
-      text(g.note+'  ['+['cast 11m','cast 13m','cast 16m','cast 18m'][tier]+']',390,y+40,15,'#b8c7c9');
+      text(g.note+'  ['+({rod:['cast 11m','cast 13m','cast 16m','cast 18m'],reel:['zone 20%','zone 24%','zone 27%','zone 31%'],line:['snap tol x1','snap tol x1.3','snap tol x1.6','snap tol x1.9'],box:['cap 8','cap 12','cap 16','cap 20'],sonar:['eyes only','ping 2s','ping+depth','ping+species']}[g.id][tier])+']',390,y+40,15,'#b8c7c9');
       if(tier<3) button(880,y,170,44,'UPGRADE '+g.prices[tier+1]+'c',()=>buyGear(g),'#ffd166',16);
       else text('MAX',965,y+22,18,'#7ee08a','center');
     });
