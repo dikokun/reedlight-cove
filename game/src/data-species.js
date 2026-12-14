@@ -6,8 +6,6 @@ export const RARITY = [
   { name:'EPIC', color:'#c07bff', stars:4 },
   { name:'LEGENDARY', color:'#ffb340', stars:5 },
   { name:'MYTHIC', color:'#ff5f8f', stars:6 },
- {id:'voidray',name:'Void Lantern Ray',rarity:5,spot:2,time:[3],bait:2,kg:[25,80],price:2100,fight:'dasher',body:'#2b2d5c',fin:'#00f5d4',belly:'#9bf6ff',pattern:'glow'},
- {id:'ancient',name:'Ancient Reed Turtlefish',rarity:5,spot:0,time:[0,3],bait:0,kg:[60,160],price:2800,fight:'diver',body:'#386641',fin:'#a7c957',belly:'#f2e8cf',pattern:'plates'},
 ];
 // fight: shaker=fast spikes, runner=long pulls, diver=heavy steady, dasher=bursts
 export const SPECIES = [
@@ -29,6 +27,8 @@ export const SPECIES = [
  {id:'levi',name:'Reedlight Leviathan',rarity:5,spot:2,time:[3],bait:3,kg:[40,120],price:2400,fight:'runner',body:'#12355b',fin:'#ff5f8f',belly:'#7fd4e8',pattern:'glow'},
  {id:'guppy',name:'Bubble Guppy',rarity:0,spot:2,time:[0,1,2],bait:0,kg:[0.05,0.4],price:9,fight:'dasher',body:'#ffafcc',fin:'#ff70a6',belly:'#fff0f6',pattern:'spots'},
  {id:'salmon',name:'Copper Salmon',rarity:1,spot:1,time:[0,2],bait:2,kg:[1,5],price:64,fight:'runner',body:'#e5989b',fin:'#b56576',belly:'#ffe5d9',pattern:'sleek'},
+ {id:'voidray',name:'Void Lantern Ray',rarity:5,spot:2,time:[3],bait:2,kg:[25,80],price:2100,fight:'dasher',body:'#2b2d5c',fin:'#00f5d4',belly:'#9bf6ff',pattern:'glow'},
+ {id:'ancient',name:'Ancient Reed Turtlefish',rarity:5,spot:0,time:[0,3],bait:0,kg:[60,160],price:2800,fight:'diver',body:'#386641',fin:'#a7c957',belly:'#f2e8cf',pattern:'plates'},
  {id:'angler',name:'Pier Angler',rarity:3,spot:2,time:[3],bait:3,kg:[3,12],price:340,fight:'diver',body:'#3a506b',fin:'#1c2541',belly:'#5bc0be',pattern:'glow'},
 ];
 export function pickSpecies(rng, spot, time, bait, luck, dist){

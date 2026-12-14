@@ -30,6 +30,7 @@ if(SHOT){ G.coins=486;G.gems=24;G.energy=24;G.level=7;G.xp=0.62;G.catches=13;G.d
 if(SHOT==='cover'){ G.state='fight'; G.spot=0; G.time=2; G.fight={pos:0.68,zone:0.62,vel:0,progress:0.58,tension:57,stamina:0.54,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.55)*0.28)}; }
 if(SHOT==='fight'){ G.state='fight'; G.spot=2; G.time=3; G.fish=SPECIES[14]; G.fishKg=68.4; G.fight={pos:0.3,zone:0.38,vel:0,progress:0.36,tension:74,stamina:0.72,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.8)*0.36)}; G.sonarT=2; }
 if(SHOT==='catch'){ G.state='caught'; G.spot=0; G.time=2; }
+if(SHOT==='journal'){ G.state='idle'; G.panel='journal'; }
 if(SHOT==='shop'){ G.state='idle'; G.panel='shop'; G.spot=0; G.time=1; }
 
 function gearTier(id){ return G.gear[id]; }
