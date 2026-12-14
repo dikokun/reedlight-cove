@@ -24,11 +24,11 @@ function seedDemo(){
   G.keepnet=[SPECIES[5],SPECIES[3],SPECIES[8],SPECIES[1],SPECIES[12],SPECIES[0],SPECIES[6]].map((s,i)=>({sp:s,kg:[2.4,1.1,0.6,0.2,3.8,0.7,4.6][i]}));
   SPECIES.slice(0,11).forEach(s=>G.journal[s.id]=1);
   G.dayWorth=Math.round(G.keepnet.reduce((a,k)=>a+k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9),0));
-  G.fish=SPECIES[13]; G.fishKg=9.64;
+  G.fish=SPECIES[15]; G.fishKg=68.4;
 }
 if(SHOT){ G.coins=486;G.gems=24;G.energy=24;G.level=7;G.xp=0.62;G.catches=13;G.dayCatch=7;G.dayKg=18.4;G.earned=1280;G.rare=3;G.gear={rod:2,reel:2,line:1,box:1,sonar:2};G.food={snack:2,meal:1,feast:0};G.spotsCaught=new Set([0,1]); seedDemo(); }
 if(SHOT==='cover'){ G.state='fight'; G.spot=0; G.time=2; G.fight={pos:0.68,zone:0.62,vel:0,progress:0.58,tension:57,stamina:0.54,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.55)*0.28)}; }
-if(SHOT==='fight'){ G.state='fight'; G.spot=2; G.time=3; G.fish=SPECIES[14]; G.fishKg=68.4; G.fight={pos:0.3,zone:0.38,vel:0,progress:0.36,tension:74,stamina:0.72,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.8)*0.36)}; G.sonarT=2; }
+if(SHOT==='fight'){ G.state='fight'; G.spot=2; G.time=3; G.fish=SPECIES[15]; G.fishKg=68.4; G.fight={pos:0.3,zone:0.38,vel:0,progress:0.36,tension:74,stamina:0.72,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.8)*0.36)}; G.sonarT=2; }
 if(SHOT==='catch'){ G.state='caught'; G.spot=0; G.time=2; }
 if(SHOT==='journal'){ G.state='idle'; G.panel='journal'; }
 if(SHOT==='shop'){ G.state='idle'; G.panel='shop'; G.spot=0; G.time=1; }
