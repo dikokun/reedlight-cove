@@ -274,8 +274,8 @@ function drawPanel(){
       if(tier<3) button(880,y,170,44,'UPGRADE '+g.prices[tier+1]+'c',()=>buyGear(g),'#ffd166',16);
       else text('MAX',965,y+22,18,'#7ee08a','center');
     });
-    text('FOOD (eat from BAG when energy runs out):',220,438,18,'#7ee08a'); FOODS.forEach((f,i)=>button(220+i*205,452,190,42,f.name+' +'+f.energy+'⚡ '+f.price+'c',()=>buyFood(f.id),'#7ee08a',14)); text('BAIT (press B to switch):',220,522,18,'#ffafcc');
-    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name+' '+b.price+'c',()=>{G.bait=i;setMsg('Bait: '+b.name+' — '+b.note);},i===G.bait?'#7ee08a':'#57b8ff',15));
+    text('FOOD (eat from BAG when energy runs out):',220,438,18,'#7ee08a'); FOODS.forEach((f,i)=>button(220+i*205,452,190,42,f.name+' +'+f.energy+'⚡ '+f.price+'c',()=>buyFood(f.id),'#7ee08a',14)); text('BAIT — all free (press B to switch):',220,522,18,'#ffafcc');
+    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name+' FREE',()=>{G.bait=i;setMsg('Bait: '+b.name+' — '+b.note);},i===G.bait?'#7ee08a':'#57b8ff',15));
     button(220,586,240,0,'',()=>{});
   }
   if(G.panel==='bag'){
