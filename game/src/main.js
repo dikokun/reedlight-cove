@@ -70,9 +70,10 @@ function loseFish(why){ G.state='idle'; G.shake=8; sfx.snap(); setMsg(why); burs
 function setMsg(m){ G.msg=m; G.msgT=5; }
 function burst(x,y,n,col){ for(let i=0;i<n;i++) G.particles.push({x,y,vx:(rng()-0.5)*260,vy:-60-rng()*220,life:0.7+rng()*0.5,col,s:3+rng()*5}); }
 function waterY(x){ return 512+Math.sin(G.t*2+x*0.01)*4; }
+function dailyQuests(){ const d=new Date(); const seed=d.getFullYear()*372+d.getMonth()*31+d.getDate(); const pool=[...QUESTS]; const out=[]; let x=seed; while(out.length<4&&pool.length){ x=(x*1664525+1013904223)>>>0; out.push(pool.splice(x%pool.length,1)[0]); } return out; }
 function checkQuests(){
   const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
-  for(const q of QUESTS) if(!G.questDone.has(q.id)&&vals[q.key]>=q.target){G.questDone.add(q.id);G.coins+=q.reward;sfx.quest();setMsg('Quest done +'+q.reward+' coins: '+q.text);}
+  for(const q of dailyQuests()) if(!G.questDone.has(q.id)&&vals[q.key]>=q.target){G.questDone.add(q.id);G.coins+=q.reward;sfx.quest();setMsg('Quest done +'+q.reward+' coins: '+q.text);}
   for(const a of ACHIEVEMENTS) if(!G.achDone.has(a.id)&&vals[a.key]>=a.target){G.achDone.add(a.id);setMsg('Achievement: '+a.text);}
 }
 function fishPrice(k){ return Math.round(k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9)*sellBonus()); }
@@ -313,7 +314,7 @@ function drawPanel(){
   if(G.panel==='quests'){
     text('★ QUESTS & ACHIEVEMENTS',220,128,26,'#ffd166');
     const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
-    QUESTS.forEach((q,i)=>{ const y=162+i*50,done=G.questDone.has(q.id);
+    dailyQuests().forEach((q,i)=>{ const y=162+i*50,done=G.questDone.has(q.id);
       text((done?'✓ ':'○ ')+q.text,220,y,20,done?'#7ee08a':'#ffffff');
       text(Math.min(vals[q.key],q.target)+'/'+q.target+' · reward '+q.reward+'c',1040,y,17,'#ffe9a8','right');
       px(c,220,y+18,820,10,'#243b55'); px(c,220,y+18,820*clamp(vals[q.key]/q.target,0,1),10,'#37b24d'); });

@@ -28,6 +28,12 @@ export const QUESTS = [
  {id:'q2', text:'Land a RARE or better', target:1, key:'rare', reward:120},
  {id:'q3', text:'Earn 300 coins selling', target:300, key:'earned', reward:90},
  {id:'q4', text:'Catch at 2 different spots', target:2, key:'spots', reward:80},
+ {id:'q5', text:'Catch 10 fish today', target:10, key:'catches', reward:110},
+ {id:'q6', text:'Land 2 RARE or better', target:2, key:'rare', reward:180},
+ {id:'q7', text:'Earn 600 coins selling', target:600, key:'earned', reward:150},
+ {id:'q8', text:'Catch at all 3 spots', target:3, key:'spots', reward:140},
+ {id:'q9', text:'Land an EPIC or better', target:1, key:'epic', reward:250},
+ {id:'q10', text:'Earn 1000 coins selling', target:1000, key:'earned', reward:220},
 ];
 export const ACHIEVEMENTS = [
  {id:'a1', text:'First Catch', key:'catches', target:1},
