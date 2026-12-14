@@ -112,7 +112,7 @@ function update(dt){
     let pull=0;
     if(style==='shaker') pull=Math.sin(G.t*7*frq)*(0.45+r*0.08);
     if(style==='runner') pull=Math.sin(G.t*1.7*frq)*(0.5+r*0.08)+Math.sin(G.t*4.3*frq)*(0.08+r*0.04);
-    if(style==='diver') pull=(0.25+r*0.08)+Math.sin(G.t*2.2*frq)*(0.18+r*0.04);
+    if(style==='diver') pull=Math.sin(G.t*1.4*frq)*(0.55+r*0.08)+Math.sin(G.t*3.7*frq)*0.18;
     if(style==='dasher') pull=(Math.sin(G.t*3.1*frq)>(0.75-r*0.06)?(0.7+r*0.12):-(0.15+r*0.05));
     f.pos=clamp(f.pos+pull*dt*spd*2.2*f.stamina,0.03,0.97);
     f.zone=clamp(f.zone+(holding?0.85:-0.85)*dt,0.03,0.97);
