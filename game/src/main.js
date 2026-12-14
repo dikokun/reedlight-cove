@@ -289,9 +289,9 @@ function drawPanel(){
       text(fishPrice(k)+'c',760,y+20,17,'#ffe9a8','right');
       button(800,y,120,34,'SELL',()=>sellOne(i),'#ffd166',15); });
     if(G.keepnet.length) button(800,182+Math.min(8,G.keepnet.length)*40,120,36,'SELL ALL',()=>sellAll(),'#7ee08a',15);
-    text('GEAR: '+GEAR.map(g=>g.name+' '+g.tiers[G.gear[g.id]]).join(' · '),220,520,16,'#bfefff'); text('BAIT STOCK: '+BAITS.map((b,i)=>b.name+' x'+G.baitStock[i]).join(' · '),220,544,16,'#ffafcc');
-    text('FOOD:',220,560,17,'#7ee08a');
-    FOODS.forEach((f,i)=>button(300+i*255,538,240,42,f.name+' x'+G.food[f.id]+' +'+f.energy+'⚡ EAT',()=>eatFood(f.id),'#7ee08a',14));
+    text('GEAR: '+GEAR.map(g=>g.name+' '+g.tiers[G.gear[g.id]]).join(' · '),220,492,16,'#bfefff'); text('BAIT STOCK: '+BAITS.map((b,i)=>b.name+' x'+G.baitStock[i]).join(' · '),220,518,16,'#ffafcc');
+    text('FOOD:',220,562,17,'#7ee08a');
+    FOODS.forEach((f,i)=>button(300+i*255,540,240,42,f.name+' x'+G.food[f.id]+' +'+f.energy+'⚡ EAT',()=>eatFood(f.id),'#7ee08a',14));
   }
   if(G.panel==='map'){
     text('🗺 SPOTS & TIMES — spot and time change the fish',220,128,26,'#ffd166');
