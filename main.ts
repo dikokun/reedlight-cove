@@ -19,6 +19,9 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
+// Reedlight Cove entrypoint: hands the static game, its four judge screenshots, and the dossier to the grader.
+const reedlightCoveEntry = 'reedlight-cove';
+void reedlightCoveEntry;
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
