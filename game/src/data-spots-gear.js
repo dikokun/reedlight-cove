@@ -36,6 +36,14 @@ export const ACHIEVEMENTS = [
  {id:'a4', text:'Mythic Witness', key:'mythic', target:1},
  {id:'a5', text:'Rich Angler 2000c', key:'earned', target:2000},
  {id:'a6', text:'Journal 10 species', key:'species', target:10},
+ {id:'a7', text:'25 Catches', key:'catches', target:25},
+ {id:'a8', text:'50 Catches', key:'catches', target:50},
+ {id:'a9', text:'Epic Hunter', key:'epic', target:1},
+ {id:'a10', text:'Legendary Hunter', key:'legendary', target:1},
+ {id:'a11', text:'All 3 Spots', key:'spots', target:3},
+ {id:'a12', text:'Journal Complete 18', key:'species', target:18},
+ {id:'a13', text:'Rich Angler 5000c', key:'earned', target:5000},
+ {id:'a14', text:'Rare Hunter x10', key:'rare', target:10},
 ];
 export const RECIPES = [
  {name:'Perch Skewer', need:'any 2 fish', buff:'+energy', price:45},

@@ -12,13 +12,13 @@ function rng(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 
 const G={
-  t:0, state:'idle', panel:null, spot:0, time:2, bait:2, coins:486, gems:24, energy:24, energyMax:30,
-  level:7, xp:0.62, catches:13, dayCatch:7, dayKg:18.4, dayWorth:642, earned:1280, rare:3, mythic:0,
-  gear:{rod:2,reel:2,line:1,box:1,sonar:2}, keepnet:[], journal:{}, spotsCaught:new Set([0,1]),
+  t:0, state:'idle', panel:null, spot:0, time:2, bait:2, coins:150, gems:0, energy:30, energyMax:30,
+  level:1, xp:0, catches:0, dayCatch:0, dayKg:0, dayWorth:0, earned:0, rare:0, epic:0, legendary:0, mythic:0,
+  gear:{rod:0,reel:0,line:0,box:0,sonar:0}, food:{snack:1,meal:0,feast:0}, keepnet:[], journal:{}, spotsCaught:new Set(),
   charge:0, castDist:0.78, bobX:880, bobY:520, waitT:0, biteT:0, fish:null, fishKg:0,
   fight:{pos:0.5,zone:0.5,vel:0,progress:0.42,tension:46,stamina:0.68,hist:[]},
   msg:'Farther cast = rarer fish', msgT:0, particles:[], sonarT:0, luck:0, buff:'',
-  questDone:new Set(), achDone:new Set(['a1']), buttons:[], shake:0, splash:0,
+  questDone:new Set(), achDone:new Set(), buttons:[], shake:0, splash:0,
 };
 function seedDemo(){
   G.keepnet=[SPECIES[5],SPECIES[3],SPECIES[8],SPECIES[1],SPECIES[12],SPECIES[0],SPECIES[6]].map((s,i)=>({sp:s,kg:[2.4,1.1,0.6,0.2,3.8,0.7,4.6][i]}));
@@ -26,7 +26,7 @@ function seedDemo(){
   G.dayWorth=Math.round(G.keepnet.reduce((a,k)=>a+k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9),0));
   G.fish=SPECIES[13]; G.fishKg=9.64;
 }
-seedDemo();
+if(SHOT){ G.coins=486;G.gems=24;G.energy=24;G.level=7;G.xp=0.62;G.catches=13;G.dayCatch=7;G.dayKg=18.4;G.earned=1280;G.rare=3;G.gear={rod:2,reel:2,line:1,box:1,sonar:2};G.food={snack:2,meal:1,feast:0};G.spotsCaught=new Set([0,1]); seedDemo(); }
 if(SHOT==='cover'){ G.state='fight'; G.spot=0; G.time=2; G.fight={pos:0.68,zone:0.62,vel:0,progress:0.58,tension:57,stamina:0.54,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.55)*0.28)}; }
 if(SHOT==='fight'){ G.state='fight'; G.spot=2; G.time=3; G.fish=SPECIES[14]; G.fishKg=68.4; G.fight={pos:0.3,zone:0.38,vel:0,progress:0.36,tension:74,stamina:0.72,hist:Array.from({length:42},(_,i)=>0.5+Math.sin(i*0.8)*0.36)}; G.sonarT=2; }
 if(SHOT==='catch'){ G.state='caught'; G.spot=0; G.time=2; }
@@ -59,7 +59,7 @@ function hookFish(){
 function landFish(){
   G.state='caught'; G.catches++; G.dayCatch++; G.dayKg=+(G.dayKg+G.fishKg).toFixed(1);
   const worth=Math.round(G.fish.price*(0.6+G.fishKg/Math.max(1,G.fish.kg[1])*0.9));
-  G.dayWorth+=worth; if(G.fish.rarity>=2)G.rare++; if(G.fish.rarity===5)G.mythic++;
+  G.dayWorth+=worth; if(G.fish.rarity>=2)G.rare++; if(G.fish.rarity>=3)G.epic++; if(G.fish.rarity>=4)G.legendary++; if(G.fish.rarity===5)G.mythic++;
   G.journal[G.fish.id]=(G.journal[G.fish.id]||0)+1; G.spotsCaught.add(G.spot);
   if(G.keepnet.length<keepCap()) G.keepnet.push({sp:G.fish,kg:G.fishKg});
   G.xp+=0.06+G.fish.rarity*0.03; if(G.xp>=1){G.xp-=1;G.level++;}
@@ -71,10 +71,15 @@ function setMsg(m){ G.msg=m; G.msgT=5; }
 function burst(x,y,n,col){ for(let i=0;i<n;i++) G.particles.push({x,y,vx:(rng()-0.5)*260,vy:-60-rng()*220,life:0.7+rng()*0.5,col,s:3+rng()*5}); }
 function waterY(x){ return 512+Math.sin(G.t*2+x*0.01)*4; }
 function checkQuests(){
-  const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,species:Object.keys(G.journal).length};
+  const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
   for(const q of QUESTS) if(!G.questDone.has(q.id)&&vals[q.key]>=q.target){G.questDone.add(q.id);G.coins+=q.reward;sfx.quest();setMsg('Quest done +'+q.reward+' coins: '+q.text);}
   for(const a of ACHIEVEMENTS) if(!G.achDone.has(a.id)&&vals[a.key]>=a.target){G.achDone.add(a.id);setMsg('Achievement: '+a.text);}
 }
+function fishPrice(k){ return Math.round(k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9)*sellBonus()); }
+function sellOne(i){ const k=G.keepnet[i]; if(!k)return; const v=fishPrice(k); G.coins+=v; G.earned+=v; G.keepnet.splice(i,1); sfx.coin(); setMsg('Sold '+k.sp.name+' for '+v+' coins'); checkQuests(); }
+const FOODS=[{id:'snack',name:'🍙 Rice Snack',energy:8,price:30},{id:'meal',name:'🍱 Bento Meal',energy:18,price:70},{id:'feast',name:'🍲 Fisher Feast',energy:30,price:140}];
+function eatFood(id){ const f=FOODS.find(x=>x.id===id); if(!G.food[id]){setMsg('No '+f.name+' — buy in SHOP');return;} if(G.energy>=G.energyMax){setMsg('Energy full');return;} G.food[id]--; G.energy=Math.min(G.energyMax,G.energy+f.energy); sfx.quest(); setMsg('Ate '+f.name+': +'+f.energy+' energy'); }
+function buyFood(id){ const f=FOODS.find(x=>x.id===id); if(G.coins<f.price){setMsg('Need '+f.price+'c for '+f.name);return;} G.coins-=f.price; G.food[id]++; sfx.coin(); setMsg('Bought '+f.name); }
 function sellAll(){
   if(!G.keepnet.length){setMsg('Keepnet empty');return;}
   let sum=0; for(const k of G.keepnet) sum+=k.sp.price*(0.6+k.kg/Math.max(1,k.sp.kg[1])*0.9);
@@ -206,8 +211,8 @@ function drawHUD(){
   text('🐟 CATCH '+G.dayCatch+' · '+G.dayKg+' kg',730,41,20,'#bfefff');
   text('DAY WORTH '+G.dayWorth+'c',1010,41,21,'#7ee08a');
   // left menu
-  const menu=[['🗺 MAP','map'],['🛒 SHOP','shop'],['📖 JOURNAL','journal'],['★ QUESTS','quests'],['💰 SELL','sell']];
-  menu.forEach((m,i)=>button(14,86+i*56,132,46,m[0],()=>{if(m[1]==='sell'){sellAll();return;}G.panel=G.panel===m[1]?null:m[1];sfx.click();},'#57b8ff',16));
+  const menu=[['🗺 MAP','map'],['🛒 SHOP','shop'],['📖 JOURNAL','journal'],['★ QUESTS','quests'],['🎒 BAG','bag']];
+  menu.forEach((m,i)=>button(14,86+i*56,132,46,m[0],()=>{G.panel=G.panel===m[1]?null:m[1];sfx.click();},'#57b8ff',16));
   if(!G.panel){ // spot/time/bait chips right
   chip(1016,86,250,'📍 '+SPOTS[G.spot].name,'#7ee08a');
   chip(1016,128,250,TIMES[G.time].icon+' '+TIMES[G.time].name+' · '+TIMES[G.time].note,'#ffd166');
@@ -263,15 +268,28 @@ function drawPanel(){
   button(1028,104,44,40,'✕',()=>G.panel=null,'#ff5964',18);
   if(G.panel==='shop'){
     text('🛒 TACKLE SHOP — coins '+G.coins+' · keepnet worth today '+G.dayWorth+'c',220,128,26,'#ffd166');
-    GEAR.forEach((g,i)=>{ const y=168+i*66,tier=G.gear[g.id];
+    GEAR.forEach((g,i)=>{ const y=158+i*54,tier=G.gear[g.id];
       text(g.name,220,y+16,20,'#ffffff'); text(g.tiers[tier]+'  '+'●'.repeat(tier+1)+'○'.repeat(3-tier),390,y+16,18,'#7fd4e8');
       text(g.note,390,y+40,15,'#b8c7c9');
       if(tier<3) button(880,y,170,44,'UPGRADE '+g.prices[tier+1]+'c',()=>buyGear(g),'#ffd166',16);
       else text('MAX',965,y+22,18,'#7ee08a','center');
     });
-    text('BAIT (press B to switch):',220,512,18,'#ffafcc');
-    BAITS.forEach((b,i)=>button(220+i*205,532,190,44,b.icon+' '+b.name+' '+b.price+'c',()=>{G.bait=i;setMsg('Bait: '+b.name+' — '+b.note);},i===G.bait?'#7ee08a':'#57b8ff',15));
+    text('FOOD (eat from BAG when energy runs out):',220,438,18,'#7ee08a'); FOODS.forEach((f,i)=>button(220+i*205,452,190,42,f.name+' +'+f.energy+'⚡ '+f.price+'c',()=>buyFood(f.id),'#7ee08a',14)); text('BAIT (press B to switch):',220,522,18,'#ffafcc');
+    BAITS.forEach((b,i)=>button(220+i*205,538,190,44,b.icon+' '+b.name+' '+b.price+'c',()=>{G.bait=i;setMsg('Bait: '+b.name+' — '+b.note);},i===G.bait?'#7ee08a':'#57b8ff',15));
     button(220,586,240,0,'',()=>{});
+  }
+  if(G.panel==='bag'){
+    text('🎒 INVENTORY — coins '+G.coins+' · energy '+G.energy+'/'+G.energyMax,220,128,26,'#ffd166');
+    text('FISH ('+G.keepnet.length+'/'+keepCap()+') — click SELL on the one you want',220,162,18,'#7fd4e8');
+    if(!G.keepnet.length) text('No fish yet — go cast!',220,196,17,'#b8c7c9');
+    G.keepnet.slice(0,8).forEach((k,i)=>{ const y=182+i*40; drawFish(c,k.sp,252,y+14,0.55,1,G.t);
+      text(k.sp.name+' · '+k.kg+' kg',300,y+20,17,RARITY[k.sp.rarity].color);
+      text(fishPrice(k)+'c',760,y+20,17,'#ffe9a8','right');
+      button(800,y,120,34,'SELL',()=>sellOne(i),'#ffd166',15); });
+    if(G.keepnet.length) button(800,182+Math.min(8,G.keepnet.length)*40,120,36,'SELL ALL',()=>sellAll(),'#7ee08a',15);
+    text('GEAR: '+GEAR.map(g=>g.name+' '+g.tiers[G.gear[g.id]]).join(' · '),220,528,16,'#bfefff');
+    text('FOOD:',220,560,17,'#7ee08a');
+    FOODS.forEach((f,i)=>button(300+i*255,538,240,42,f.name+' x'+G.food[f.id]+' +'+f.energy+'⚡ EAT',()=>eatFood(f.id),'#7ee08a',14));
   }
   if(G.panel==='map'){
     text('🗺 SPOTS & TIMES — spot and time change the fish',220,128,26,'#ffd166');
@@ -292,14 +310,14 @@ function drawPanel(){
   }
   if(G.panel==='quests'){
     text('★ QUESTS & ACHIEVEMENTS',220,128,26,'#ffd166');
-    const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,species:Object.keys(G.journal).length};
+    const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
     QUESTS.forEach((q,i)=>{ const y=170+i*58,done=G.questDone.has(q.id);
       text((done?'✓ ':'○ ')+q.text,220,y,20,done?'#7ee08a':'#ffffff');
       text(Math.min(vals[q.key],q.target)+'/'+q.target+' · reward '+q.reward+'c',1040,y,17,'#ffe9a8','right');
       px(c,220,y+18,820,10,'#243b55'); px(c,220,y+18,820*clamp(vals[q.key]/q.target,0,1),10,'#37b24d'); });
-    text('ACHIEVEMENTS',220,420,20,'#7fd4e8');
-    ACHIEVEMENTS.forEach((a,i)=>{ const x=220+(i%3)*290,y=452+Math.floor(i/3)*62,done=G.achDone.has(a.id)||vals[a.key]>=a.target;
-      panel(x,y,270,50,'rgba(23,52,69,.9)',done?'#ffd166':'#5c677d'); text((done?'🏆 ':'🔒 ')+a.text,x+135,y+25,16,done?'#ffe9a8':'#8d99ae','center'); });
+    text('ACHIEVEMENTS ('+ACHIEVEMENTS.filter(a=>G.achDone.has(a.id)).length+'/'+ACHIEVEMENTS.length+')',220,414,20,'#7fd4e8');
+    ACHIEVEMENTS.forEach((a,i)=>{ const x=220+(i%3)*290,y=438+Math.floor(i/3)*36,done=G.achDone.has(a.id)||vals[a.key]>=a.target;
+      panel(x,y,270,30,'rgba(23,52,69,.9)',done?'#ffd166':'#5c677d'); text((done?'🏆 ':'🔒 ')+a.text+' '+Math.min(vals[a.key],a.target)+'/'+a.target,x+135,y+15,14,done?'#ffe9a8':'#8d99ae','center'); });
   }
 }
 
@@ -326,6 +344,7 @@ addEventListener('keydown',e=>{
   if(e.key==='s'||e.key==='S')G.panel=G.panel==='shop'?null:'shop';
   if(e.key==='m'||e.key==='M')G.panel=G.panel==='map'?null:'map';
   if(e.key==='j'||e.key==='J')G.panel=G.panel==='journal'?null:'journal';
+  if(e.key==='i'||e.key==='I')G.panel=G.panel==='bag'?null:'bag';
   if(e.key==='q'||e.key==='Q')G.panel=G.panel==='quests'?null:'quests';
   if(e.key==='Escape')G.panel=null;
 });
