@@ -62,7 +62,7 @@ function landFish(){
   G.dayWorth+=worth; if(G.fish.rarity>=2)G.rare++; if(G.fish.rarity>=3)G.epic++; if(G.fish.rarity>=4)G.legendary++; if(G.fish.rarity===5)G.mythic++;
   G.journal[G.fish.id]=(G.journal[G.fish.id]||0)+1; G.spotsCaught.add(G.spot);
   if(G.keepnet.length<keepCap()) G.keepnet.push({sp:G.fish,kg:G.fishKg});
-  G.xp+=0.06+G.fish.rarity*0.03; if(G.xp>=1){G.xp-=1;G.level++;G.energyMax+=2;G.energy=G.energyMax;setMsg('LEVEL UP Lv '+G.level+' — energy max +2, luck up, energy refilled!');sfx.quest();}
+  G.xp+=0.06+G.fish.rarity*0.03; if(G.xp>=1&&G.level<20){G.xp-=1;G.level++;G.energyMax+=2;G.energy=G.energyMax;setMsg('LEVEL UP Lv '+G.level+' — energy max +2, luck up, energy refilled!');sfx.quest();}
   burst(760,430,42,RARITY[G.fish.rarity].color); sfx.catchFanfare(G.fish.rarity);
   checkQuests();
 }
