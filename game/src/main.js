@@ -313,12 +313,12 @@ function drawPanel(){
   if(G.panel==='quests'){
     text('★ QUESTS & ACHIEVEMENTS',220,128,26,'#ffd166');
     const vals={catches:G.dayCatch,rare:G.rare,earned:G.earned,spots:G.spotsCaught.size,mythic:G.mythic,epic:G.epic,legendary:G.legendary,species:Object.keys(G.journal).length};
-    QUESTS.forEach((q,i)=>{ const y=170+i*58,done=G.questDone.has(q.id);
+    QUESTS.forEach((q,i)=>{ const y=162+i*50,done=G.questDone.has(q.id);
       text((done?'✓ ':'○ ')+q.text,220,y,20,done?'#7ee08a':'#ffffff');
       text(Math.min(vals[q.key],q.target)+'/'+q.target+' · reward '+q.reward+'c',1040,y,17,'#ffe9a8','right');
       px(c,220,y+18,820,10,'#243b55'); px(c,220,y+18,820*clamp(vals[q.key]/q.target,0,1),10,'#37b24d'); });
-    text('ACHIEVEMENTS ('+ACHIEVEMENTS.filter(a=>G.achDone.has(a.id)).length+'/'+ACHIEVEMENTS.length+')',220,414,20,'#7fd4e8');
-    ACHIEVEMENTS.forEach((a,i)=>{ const x=220+(i%3)*290,y=438+Math.floor(i/3)*36,done=G.achDone.has(a.id)||vals[a.key]>=a.target;
+    text('ACHIEVEMENTS ('+ACHIEVEMENTS.filter(a=>G.achDone.has(a.id)).length+'/'+ACHIEVEMENTS.length+')',220,386,20,'#7fd4e8');
+    ACHIEVEMENTS.forEach((a,i)=>{ const x=220+(i%3)*290,y=402+Math.floor(i/3)*38,done=G.achDone.has(a.id)||vals[a.key]>=a.target;
       panel(x,y,270,30,'rgba(23,52,69,.9)',done?'#ffd166':'#5c677d'); text((done?'🏆 ':'🔒 ')+a.text+' '+Math.min(vals[a.key],a.target)+'/'+a.target,x+135,y+15,14,done?'#ffe9a8':'#8d99ae','center'); });
   }
 }
