@@ -214,7 +214,7 @@ function drawHUD(){
   text('🪙 '+G.coins,440,41,21,'#ffe9a8'); text('◆ '+G.gems,540,41,20,'#7fd4e8');
   text('⚡ '+G.energy+'/'+G.energyMax,620,41,20,'#fff7ae');
   text('🐟 CATCH '+G.dayCatch+' · '+G.dayKg+' kg',730,41,20,'#bfefff');
-  text('DAY WORTH '+G.dayWorth+'c',1010,41,21,'#7ee08a');
+  text('DAY WORTH '+G.dayWorth+'c',1010,41,21,'#7ee08a'); text('v14.30',1240,706,12,'#5c677d','right');
   // left menu
   const menu=[['🗺 MAP','map'],['🛒 SHOP','shop'],['📖 JOURNAL','journal'],['★ QUESTS','quests'],['🎒 BAG','bag']];
   menu.forEach((m,i)=>button(14,86+i*56,132,46,m[0],()=>{G.panel=G.panel===m[1]?null:m[1];sfx.click();},'#57b8ff',16));
